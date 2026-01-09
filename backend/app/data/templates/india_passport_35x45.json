@@ -1,0 +1,6 @@
+{
+  "id": "india_passport_35x45",
+  "name": "India Passport (35x45mm)",
+  "size": { "width_mm": 35.0, "height_mm": 45.0 },
+  "dpi_default": 300
+}

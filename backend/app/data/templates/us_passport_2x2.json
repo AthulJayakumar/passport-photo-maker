@@ -1,0 +1,6 @@
+{
+  "id": "us_passport_2x2",
+  "name": "US Passport (2x2 in / 51x51mm)",
+  "size": { "width_mm": 51.0, "height_mm": 51.0 },
+  "dpi_default": 300
+}
