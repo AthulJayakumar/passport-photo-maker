@@ -1,4 +1,4 @@
-from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi import FastAPI, UploadFile, File, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
@@ -35,10 +35,15 @@ app = FastAPI(title="Passport Photo API", version="0.1.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
+    allow_origin_regex=settings.cors_origin_regex,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+def request_base_url(request: Request) -> str:
+    return str(request.base_url).rstrip("/")
 
 
 @app.get("/health")
@@ -70,14 +75,14 @@ def template_by_id(template_id: str):
 
 
 @app.post("/upload", response_model=UploadResponse)
-async def upload(file: UploadFile = File(...)):
+async def upload(request: Request, file: UploadFile = File(...)):
     if not file.content_type or not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="Only image uploads supported")
     try:
         file_id = await save_upload(file)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    return UploadResponse(file_id=file_id, url=public_url(file_id))
+    return UploadResponse(file_id=file_id, url=public_url(file_id, request_base_url(request)))
 
 
 @app.get("/files/{file_id}")
@@ -89,7 +94,7 @@ def get_file(file_id: str):
 
 
 @app.post("/process/background-remove", response_model=ProcessResponse)
-def background_remove(req: BackgroundRemoveRequest):
+def background_remove(request: Request, req: BackgroundRemoveRequest):
     src = resolve_path(req.file_id)
     if src is None or not src.exists():
         raise HTTPException(status_code=404, detail="File not found")
@@ -114,11 +119,11 @@ def background_remove(req: BackgroundRemoveRequest):
     out_id = new_id(".jpg")
     out_path = path_for(out_id)
     out.save(out_path, format="JPEG", quality=95, subsampling=0)
-    return ProcessResponse(file_id=out_id, url=public_url(out_id))
+    return ProcessResponse(file_id=out_id, url=public_url(out_id, request_base_url(request)))
 
 
 @app.post("/process/resize", response_model=ProcessResponse)
-def resize(req: ResizeRequest):
+def resize(request: Request, req: ResizeRequest):
     src = resolve_path(req.file_id)
     if src is None or not src.exists():
         raise HTTPException(status_code=404, detail="File not found")
@@ -145,11 +150,11 @@ def resize(req: ResizeRequest):
     else:
         out.save(out_path, format="JPEG", quality=95, subsampling=0)
 
-    return ProcessResponse(file_id=out_id, url=public_url(out_id))
+    return ProcessResponse(file_id=out_id, url=public_url(out_id, request_base_url(request)))
 
 
 @app.post("/export/printsheet", response_model=ProcessResponse)
-def printsheet(req: PrintSheetRequest):
+def printsheet(request: Request, req: PrintSheetRequest):
     src = resolve_path(req.file_id)
     if src is None or not src.exists():
         raise HTTPException(status_code=404, detail="File not found")
@@ -163,4 +168,4 @@ def printsheet(req: PrintSheetRequest):
     out_id = new_id(".jpg")
     out_path = path_for(out_id)
     sheet.save(out_path, format="JPEG", quality=95, subsampling=0)
-    return ProcessResponse(file_id=out_id, url=public_url(out_id))
+    return ProcessResponse(file_id=out_id, url=public_url(out_id, request_base_url(request)))

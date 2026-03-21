@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     model_cache_dir: str | None = None
     public_base_url: str = "http://localhost:8000"
     cors_origins: str = "http://localhost:3000"  # comma-separated
+    cors_origin_regex: str | None = r"https://.*\.vercel\.app"
 
     @property
     def resolved_storage_dir(self) -> str:

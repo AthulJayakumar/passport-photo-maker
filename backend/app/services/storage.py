@@ -91,5 +91,6 @@ def media_type_for(path: Path) -> str:
     return guessed or "application/octet-stream"
 
 
-def public_url(file_id: str) -> str:
-    return f"{settings.public_base_url}/files/{file_id}"
+def public_url(file_id: str, base_url: str | None = None) -> str:
+    root = (base_url or settings.public_base_url).rstrip("/")
+    return f"{root}/files/{file_id}"
