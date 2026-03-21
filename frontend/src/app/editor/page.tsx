@@ -3,7 +3,7 @@ import EditorClient from "./EditorClient";
 
 export default function Page() {
   return (
-    <Suspense fallback={<div className="text-sm">Loading editor…</div>}>
+    <Suspense fallback={<div className="text-sm">Loading editor...</div>}>
       <EditorClient />
     </Suspense>
   );

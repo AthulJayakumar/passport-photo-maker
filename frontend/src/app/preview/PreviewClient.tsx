@@ -61,13 +61,17 @@ export default function PreviewClient() {
           onClick={genSheet}
           disabled={busy}
         >
-          {busy ? "Generating…" : "Generate 4x6 sheet (6 copies)"}
+          {busy ? "Generating..." : "Generate 4x6 sheet (6 copies)"}
         </button>
 
         {sheetId && (
           <div className="mt-3 space-y-2">
             <img className="w-full rounded border" src={fileUrl(sheetId)} alt="sheet" />
-            <a className="inline-block rounded bg-black px-4 py-2 text-sm font-medium text-white" href={fileUrl(sheetId)} download>
+            <a
+              className="inline-block rounded bg-black px-4 py-2 text-sm font-medium text-white"
+              href={fileUrl(sheetId)}
+              download
+            >
               Download sheet
             </a>
           </div>

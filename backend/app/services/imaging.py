@@ -20,11 +20,13 @@ def open_image_fix_exif(path: str) -> Image.Image:
 
 
 def crop_image(img: Image.Image, x: int, y: int, w: int, h: int) -> Image.Image:
-    x = max(0, x)
-    y = max(0, y)
+    max_x = max(0, img.width - 1)
+    max_y = max(0, img.height - 1)
+    x = min(max(0, x), max_x)
+    y = min(max(0, y), max_y)
     w = max(1, w)
     h = max(1, h)
-    return img.crop((x, y, x + w, y + h))
+    return img.crop((x, y, min(img.width, x + w), min(img.height, y + h)))
 
 
 def hex_to_rgb(hex_color: str) -> tuple[int, int, int]:
@@ -98,7 +100,7 @@ def _predict_mask_u2netp(rgb_img: Image.Image, model_dir: Path) -> Image.Image:
     return mask_img
 
 
-def bg_remove_and_composite(img: Image.Image, bg_rgb: tuple[int, int, int], model_cache_dir: str = "/data/models") -> Image.Image:
+def bg_remove_and_composite(img: Image.Image, bg_rgb: tuple[int, int, int], model_cache_dir: str) -> Image.Image:
     # Produce alpha mask from ONNX model
     rgb = img.convert("RGB")
     mask_small = _predict_mask_u2netp(rgb, Path(model_cache_dir))

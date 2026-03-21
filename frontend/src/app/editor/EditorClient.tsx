@@ -30,17 +30,37 @@ export default function EditorClient() {
 
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [templatesLoaded, setTemplatesLoaded] = useState(false);
 
   useEffect(() => {
-    getTemplates().then(setTemplates).catch(() => setTemplates([]));
+    getTemplates()
+      .then((items) => {
+        setTemplates(items);
+        setTemplatesLoaded(true);
+      })
+      .catch((error: Error) => {
+        setTemplates([]);
+        setTemplatesLoaded(true);
+        setErr(error.message);
+      });
   }, []);
 
   if (!fileId || !templateId) {
     return <div className="text-sm text-red-600">Missing fileId/templateId</div>;
   }
 
+  if (templatesLoaded && !template) {
+    return <div className="text-sm text-red-600">The selected passport template was not found.</div>;
+  }
+
   async function runPipeline() {
     setErr(null);
+
+    if (bg === "custom" && !/^#?[0-9a-fA-F]{6}$/.test(bgHex.trim())) {
+      setErr("Enter a valid 6-digit hex color such as #FFFFFF.");
+      return;
+    }
+
     setBusy(true);
     try {
       const removed = await backgroundRemove({
@@ -128,7 +148,7 @@ export default function EditorClient() {
 
       {template && (
         <div className="text-xs text-gray-700">
-          Template: <span className="font-medium">{template.name}</span> — {template.width_mm}×{template.height_mm} mm @{" "}
+          Template: <span className="font-medium">{template.name}</span> - {template.width_mm} x {template.height_mm} mm @{" "}
           {template.dpi_default} DPI
         </div>
       )}
@@ -136,9 +156,9 @@ export default function EditorClient() {
       <button
         className="rounded bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
         onClick={runPipeline}
-        disabled={busy || !croppedAreaPixels}
+        disabled={busy || !croppedAreaPixels || !template}
       >
-        {busy ? "Processing…" : "Generate photo"}
+        {busy ? "Processing..." : "Generate photo"}
       </button>
 
       {err && <div className="text-sm text-red-600">{err}</div>}

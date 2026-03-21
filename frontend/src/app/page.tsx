@@ -31,15 +31,13 @@ export default function HomePage() {
 
       <div className="grid gap-4 md:grid-cols-2">
         <TemplateSelector value={templateId} onChange={setTemplateId} />
-        <UploadBox onPick={onPick} />
+        <UploadBox onPick={onPick} disabled={busy} />
       </div>
 
-      {busy && <div className="text-sm">Uploading…</div>}
+      {busy && <div className="text-sm">Uploading...</div>}
       {err && <div className="text-sm text-red-600">{err}</div>}
 
-      <div className="text-xs text-gray-600">
-        Flow: Upload → Crop → Background remove → Resize → Download.
-      </div>
+      <div className="text-xs text-gray-600">Flow: Upload {"->"} Crop {"->"} Background remove {"->"} Resize {"->"} Download.</div>
     </main>
   );
 }
